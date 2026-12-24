@@ -1,83 +1,238 @@
 # Shree Traders – Mini ERP
 
-A small MERN application for customers, products, sales orders, inventory, invoices and a sales dashboard.
+A MERN Stack-based Mini ERP application developed for Shree Traders to manage customers, products, sales orders, inventory, GST calculations, invoices, and business dashboard reports.
 
-## Stack
-- React + Vite + React Router
-- Node.js + Express
-- MongoDB + Mongoose
-- JWT authentication, bcrypt password hashing and Zod request validation
+## 1. Technology Stack
 
-## Requirements
+**Frontend**
+- React.js
+- Vite
+- React Router
+- Axios
+- CSS
+
+**Backend**
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- bcrypt password hashing
+- Zod request validation
+
+## 2. Project Requirements
+
 - Node.js 18 or newer
-- MongoDB running locally, or a MongoDB connection string
+- npm
+- MongoDB local installation or MongoDB Atlas account
+- Git
 
-## Run locally
+## 3. Installation and Local Setup
 
-### 1. Backend
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/shree-traders-erp.git
+cd shree-traders-erp
+```
+
+Replace `YOUR_USERNAME` with your GitHub username.
+
+### Step 2: Install backend dependencies
+
 ```bash
 cd server
-cp .env.example .env
 npm install
+```
+
+### Step 3: Configure environment variables
+
+Create a `.env` file inside the `server` folder.
+
+Copy the contents of `server/.env.example` into `server/.env` and configure the values.
+
+Example:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/shree_traders
+JWT_SECRET=your_long_random_secret
+JWT_EXPIRES_IN=1d
+CLIENT_URL=http://localhost:5173
+SELLER_NAME=Shree Traders
+SELLER_STATE=Madhya Pradesh
+SELLER_GSTIN=
+```
+
+### Step 4: Seed the database
+
+Make sure MongoDB is running, then execute:
+
+```bash
 npm run seed
+```
+
+The seed script creates the demo Admin and Sales User accounts, five customers, and ten products.
+
+### Step 5: Start the backend
+
+```bash
 npm run dev
 ```
 
-Update `MONGO_URI` and `JWT_SECRET` in `server/.env` before running the application.
+Backend API:
 
-The API runs at `http://localhost:5000`.
+`http://localhost:5000`
 
-### 2. Frontend
-Open another terminal:
+### Step 6: Install and start the frontend
+
+Open a new terminal from the project root:
+
 ```bash
 cd client
 npm install
 npm run dev
 ```
 
-Open the URL shown by Vite (normally `http://localhost:5173`).
+Open the frontend URL shown by Vite, normally:
 
-## Demo login
-The seed script creates these two accounts:
+`http://localhost:5173`
+
+## 4. Environment Variables Explained
+
+| Variable | Description |
+|---|---|
+| PORT | Port on which the backend server runs |
+| MONGODB_URI | MongoDB database connection string |
+| JWT_SECRET | Secret key used to sign authentication tokens |
+| JWT_EXPIRES_IN | JWT token expiration time |
+| CLIENT_URL | Frontend URL allowed by backend CORS |
+| SELLER_NAME | Business name displayed on invoices |
+| SELLER_STATE | Seller state used for GST calculation |
+| SELLER_GSTIN | Seller GST identification number, if applicable |
+
+Security: Never upload the actual `.env` file or database credentials to GitHub. Only `.env.example` should be committed.
+
+## 5. Demo Login Credentials
+
+The seed script creates two user accounts.
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@shreetraders.com | Admin@123 |
 | Sales User | sales@shreetraders.com | Sales@123 |
 
-Change these passwords before using the application outside a local demo.
+Admin: Full access to customer, product, order, inventory, invoice, and dashboard management.
 
-## Seed data
-`npm run seed` creates or updates the two demo users, five customers and ten products. It does not wipe existing collections. Opening stock is added to the stock ledger only when a product is first created by the seed.
+Sales User: Can create and confirm sales orders but cannot delete customers or products or cancel confirmed orders.
 
-## Main features
-- Shared login page with JWT and role-protected React routes.
-- Customer create, view, edit, delete, GSTIN validation, search and pagination.
-- Product create, view, edit, delete, unique SKU, allowed units and GST rates. Stock is not editable on the product edit form.
-- Draft sales orders with multiple products, CGST/SGST for Madhya Pradesh and IGST for other states.
-- Order numbers in `SO-YYYY-0001` format.
-- Confirming an order deducts stock using atomic conditional updates. If one line cannot be fulfilled, earlier deductions in that confirmation attempt are restored.
-- Only Admin can delete customers/products or cancel confirmed orders.
-- Invoice generation from a confirmed order, printable invoice and amount in Indian currency words.
-- Stock ledger with opening, sale and reversal entries and a running balance.
-- Dashboard with current-month sales, order counts, top five products and low-stock products.
+These are demonstration credentials. Change them before using the application in production.
 
-## Notes and assumptions
-- The seller state is Madhya Pradesh. Configure seller name, state and GSTIN in `.env`.
-- GSTIN validation checks the 15-character structure and state-code prefix. It is a format check, not a GST portal verification.
-- Invoice PDF download, Excel export, Docker, deployment, automated tests and audit log are optional bonus items and are not included.
-- Stock changes only through opening stock, order confirmation and cancellation reversal. Product edits cannot change current stock.
-- The API uses atomic conditional stock updates for each product and compensates earlier deductions if a later item is short. For a production deployment, use a MongoDB replica set and transactions for the entire order/ledger/status workflow.
+## 6. Main Features
 
-## API overview
-All endpoints except `POST /api/auth/login` require `Authorization: Bearer <token>`.
+### Authentication and Authorization
+- Login using email and password.
+- JWT-based authentication.
+- Role-based access for Admin and Sales User.
+- Protected frontend routes and backend API permissions.
 
-- `/api/customers` – customer CRUD and search
-- `/api/products` – product CRUD and stock ledger
-- `/api/orders` – draft orders, edit, confirm and cancel
-- `/api/inventory` – stock ledger
-- `/api/invoices` – generate and read invoices
-- `/api/dashboard` – dashboard summary
+### Customer Management
+- Create, view, edit, and delete customers.
+- GSTIN format validation.
+- Customer search and server-side pagination.
 
-## Suggested screen recording
-Show both roles logging in, create a customer and product, create a draft order, confirm it and show stock reducing, try to confirm an order with insufficient stock, cancel a confirmed order as Admin, print the invoice and finish on the dashboard.
+### Product Management
+- Create, view, edit, and delete products.
+- Unique SKU validation.
+- Supported units: Pcs, Kg, and Box.
+- Supported GST rates: 0%, 5%, 12%, 18%, and 28%.
+- Opening stock and reorder level.
+- Current stock displayed separately and not directly editable.
+
+### Sales Order Management
+- Create sales orders with multiple products.
+- Edit draft orders.
+- Confirm orders and deduct stock.
+- Prevent confirmation when stock is insufficient.
+- Generate order numbers in `SO-YYYY-0001` format.
+- Support Draft, Confirmed, Invoiced, and Cancelled statuses.
+- Admin-only cancellation of confirmed orders.
+
+### GST Calculation
+- CGST and SGST for intra-state sales within Madhya Pradesh.
+- IGST for inter-state sales.
+- Automatic tax calculation based on applicable GST rates.
+
+### Inventory Management
+- Opening stock entries.
+- Sale stock deduction entries.
+- Reversal entries when confirmed orders are cancelled.
+- Stock ledger with product, quantity, order reference, user, timestamp, and running balance.
+
+### Invoice Management
+- Generate invoices from confirmed orders.
+- Display seller and customer details.
+- Display product quantities, prices, and tax breakup.
+- Display invoice totals in Indian currency words.
+- Printable invoice.
+
+### Dashboard
+- Current-month sales summary.
+- Order status counts.
+- Top five selling products.
+- Low-stock product information.
+
+## 7. API Overview
+
+All API endpoints except the login endpoint require a valid JWT token in the Authorization header.
+
+Format:
+
+`Authorization: Bearer <token>`
+
+| API Route | Purpose |
+|---|---|
+| `/api/auth/login` | User login |
+| `/api/customers` | Customer management |
+| `/api/products` | Product management |
+| `/api/orders` | Sales order management |
+| `/api/inventory` | Inventory and stock ledger |
+| `/api/invoices` | Invoice generation and retrieval |
+| `/api/dashboard` | Dashboard summary |
+
+## 8. Assumptions and Business Rules
+
+- Admin has full access to the ERP.
+- Sales Users have restricted permissions.
+- Sales Users cannot delete customers or products.
+- Sales Users cannot cancel confirmed orders.
+- Stock is deducted only when an order is confirmed.
+- Cancelling a confirmed order restores the deducted stock.
+- Draft orders do not affect inventory.
+- Invoiced orders are treated as immutable.
+- The seller state is assumed to be Madhya Pradesh.
+- GST calculation depends on the seller and customer states.
+- GSTIN validation checks the expected format and state-code prefix; it does not verify GSTIN against the government GST portal.
+- Product stock is maintained through inventory movements rather than direct product editing.
+
+## 9. Technical Considerations
+
+- MongoDB indexes and schema validations are used for data integrity.
+- Backend validation and centralized error handling are implemented.
+- Stock deduction uses atomic conditional updates to prevent stock from becoming negative.
+- If a later product line cannot be fulfilled during confirmation, earlier deductions in that attempt are compensated.
+
+For production use, a MongoDB replica set with transactions should be used to make the complete order, stock ledger, and status update workflow atomic.
+
+## 10. Future Improvements
+
+With additional development time, the following improvements could be implemented:
+
+- Automated unit and integration tests.
+- PDF invoice downloads.
+- Excel export for reports and inventory.
+- Audit logs for important user activities.
+- Swagger API documentation.
+- Docker-based deployment.
+- Improved dashboard analytics and reporting.
+- Production deployment with monitoring and automated backups.
